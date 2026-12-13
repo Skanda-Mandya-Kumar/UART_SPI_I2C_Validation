@@ -1,0 +1,12 @@
+name: Protocol tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s python -v
+      - run: sudo apt-get update && sudo apt-get install -y iverilog
+      - run: iverilog -g2012 -s tb_uart -o /tmp/u rtl/common/sync_bit.sv rtl/uart/*.sv verification/testbenches/tb_uart.sv && vvp /tmp/u
+      - run: iverilog -g2012 -s tb_spi -o /tmp/s rtl/spi/*.sv verification/testbenches/tb_spi.sv && vvp /tmp/s
+      - run: iverilog -g2012 -s tb_i2c -o /tmp/i rtl/i2c/*.sv verification/testbenches/tb_i2c.sv && vvp /tmp/i
