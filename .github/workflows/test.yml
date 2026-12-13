@@ -12,3 +12,9 @@ jobs:
       - run: iverilog -g2012 -s tb_i2c -o /tmp/i rtl/i2c/*.sv verification/testbenches/tb_i2c.sv && vvp /tmp/i
 
       - run: cmake -S . -B build && cmake --build build && ctest --test-dir build --output-on-failure
+
+      - run: python3 python/random_validation.py
+      - run: iverilog -g2012 -s tb_fifo -o /tmp/f rtl/common/fifo.sv verification/testbenches/tb_fifo.sv && vvp /tmp/f
+      - run: iverilog -g2012 -s tb_irq -o /tmp/q rtl/common/irq_status.sv verification/testbenches/tb_irq.sv && vvp /tmp/q
+      - run: iverilog -g2012 -s tb_spi_modes -o /tmp/m rtl/spi/spi_master.sv verification/testbenches/tb_spi_modes.sv && vvp /tmp/m
+      - run: iverilog -g2012 -s serial_mmio -o /tmp/top rtl/common/*.sv rtl/uart/*.sv rtl/spi/*.sv rtl/i2c/*.sv rtl/top/*.sv
