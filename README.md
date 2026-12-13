@@ -24,7 +24,7 @@ Educational baseline; not yet a complete peripheral subsystem.
 | UART | 8N1 TX/RX, integer bit divider, center sampling | 8-bit framing, parity, stop bits |
 | SPI | 8-bit master, MSB first, static CPOL/CPHA | Four modes, Python variable width and bit order |
 | I2C | 7-bit addressed single-byte write, open drain, NACK, timeout, arbitration check | Address and ACK transaction abstraction, RC rise time |
-Common FIFO is standalone. There is no MMIO wrapper or CPU integration yet.
+Common FIFO is standalone. A baseline MMIO wrapper and polling firmware are available; CPU bus integration is pending.
 ## Timing fundamentals
 UART bit time = 1/baud. At 115200 baud, one bit takes about 8.68 us and an 8N1 frame takes 86.8 us. With a 100 MHz clock, an integer divider of 868 approximates this baud rate. The receiver samples near bit centers; it is not a majority-vote oversampling implementation.
 SPI clock frequency = system clock / (2*DIV). CPOL defines idle level; CPHA selects first or second edge for sampling. Mode 0 samples rising, mode 1 falling, mode 2 falling, mode 3 rising.
@@ -51,3 +51,6 @@ vvp /tmp/i
 - [Interview questions](docs/interview_questions.md)
 ## Limitations and next steps
 RTL simulations and C++/Python tests have not yet been independently verified. I2C data setup timing, synchronized inputs, successful target ACK, stretch and arbitration require further implementation/verification. SPI mode-zero loopback is not independent peripheral verification. Reference models are standalone, not connected to RTL scoreboards. No physical FPGA testing, pin constraints, MMIO, firmware, DMA, interrupts, or protocol compliance claims. Planned extensions include I2C reads/repeated START, UART parity and FIFOs, SPI independent target models, randomized verification and PicoRV32 integration.
+
+## Extended subsystem
+The serial_mmio module connects baseline UART, SPI and I2C controllers to a simple synchronous host register interface and sticky interrupt status. See [register map](docs/register_map.md) and firmware/serial.h. Standalone extended UART TX supports parity and stop bits; SPI word controller supports configurable width and multiple chip selects. Python EEPROM models combined transactions at transaction level, not wire timing. Additional tests cover FIFO, interrupts and four SPI loopback modes. Full I2C read RTL, independent peripheral scoreboards, FPGA integration and verified execution remain pending.
