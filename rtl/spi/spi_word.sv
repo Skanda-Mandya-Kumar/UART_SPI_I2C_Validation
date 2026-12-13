@@ -1,0 +1,5 @@
+module spi_word #(parameter W=16,DIV=4,CPOL=0,CPHA=0,LSB=0,CS_COUNT=4)(input logic clk,reset,start,input logic [W-1:0] data,input integer select,input logic miso,output logic [W-1:0] received,output logic [CS_COUNT-1:0] cs_n,output logic sclk,mosi,busy,done);
+integer edge_count,timer;logic [W-1:0] word;
+function automatic integer pos(input integer n);return LSB?n:W-1-n;endfunction
+always_ff @(posedge clk)if(reset)begin cs_n<='1;sclk<=CPOL;mosi<=0;busy<=0;done<=0;received<=0;edge_count<=0;timer<=0;word<=0;end else begin done<=0;if(!busy)begin if(start&&select>=0&&select<CS_COUNT)begin cs_n[select]<=0;word<=data;mosi<=CPHA?0:data[pos(0)];busy<=1;edge_count<=0;timer<=DIV-1;end end else if(timer>0)timer<=timer-1;else if(edge_count==2*W)begin cs_n<='1;busy<=0;done<=1;end else begin sclk<=!sclk;timer<=DIV-1;edge_count<=edge_count+1;if(edge_count%2==CPHA)received[pos(edge_count/2)]<=miso;else if(CPHA)mosi<=word[pos(edge_count/2)];else if(edge_count<2*W-1)mosi<=word[pos(edge_count/2+1)];end end
+endmodule
